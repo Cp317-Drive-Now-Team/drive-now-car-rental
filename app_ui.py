@@ -156,6 +156,7 @@ class DriveNowApp:
             ("password", "Password * (8+ characters)", 8, 0, True),
             ("confirm", "Confirm Password *", 8, 1, True),
             ("licence", "Driver's Licence Number", 11, 0, False),
+            ("address", "Address", 11, 1, False),  # ACC-04
         ]
         self.signup_entries = {}
         self.signup_errors = {}
@@ -180,10 +181,13 @@ class DriveNowApp:
             password = entries["password"].get()
             confirm = entries["confirm"].get()
             licence = entries["licence"].get().strip()
+            address = entries["address"].get().strip()
 
             for label in errors.values():
                 label.config(text="")
             problems = check_signup_fields(first_name, last_name, email, phone, password, confirm)
+            if len(address) > 255:
+                problems["address"] = "Address must be 255 characters or less."
 
             session = SessionLocal()
             try:
@@ -208,7 +212,8 @@ class DriveNowApp:
                     email,
                     password,
                     driver_license=licence if licence else None,
-                    phone=f"{digits[0:3]}-{digits[3:6]}-{digits[6:]}"
+                    phone=f"{digits[0:3]}-{digits[3:6]}-{digits[6:]}",
+                    address=address if address else None
                 )
 
                 if success:
