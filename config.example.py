@@ -15,4 +15,4 @@ DATABASE_URL = (f"mysql+pymysql://{DB_USER}:{quote_plus(DB_PASSWORD)}"
 # EMAIL_HOST = "smtp.gmail.com"
 # EMAIL_PORT = 587
 # EMAIL_USER = "your.email@gmail.com"
-# EMAIL_PASSWORD = "your app password"
+# EMAIL_PASSWORD = os.getenv("DRIVENOW_EMAIL_PASSWORD", "")
