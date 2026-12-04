@@ -18,10 +18,10 @@ MUTED = "#595959"  # darker grey so small text is easier to read (UI-01)
 RED = "#B00020"
 
 
-def check_car_fields(make, model, year, car_type, daily_rate, status, location):
+def check_car_fields(make, model, year, car_type, seats, daily_rate, status, location):
     """Checks the Add/Update Car form. Returns {field: error message}. Empty means everything is okay."""
     problems = {}
-    values = {"make": make, "model": model, "year": year, "car_type": car_type,
+    values = {"make": make, "model": model, "year": year, "car_type": car_type, "seats": seats,
               "daily_rate": daily_rate, "status": status, "location": location}
     for name, value in values.items():
         if not value:
@@ -30,6 +30,9 @@ def check_car_fields(make, model, year, car_type, daily_rate, status, location):
     if "year" not in problems:
         if not year.isdigit() or not 1990 <= int(year) <= date.today().year + 1:
             problems["year"] = "Enter a year between 1990 and next year."
+    if "seats" not in problems:
+        if not seats.isdigit() or not 1 <= int(seats) <= 15:
+            problems["seats"] = "Enter a number of seats from 1 to 15."
     if "daily_rate" not in problems:
         try:
             if Decimal(daily_rate.lstrip("$")) <= 0:
@@ -100,12 +103,12 @@ class AdminWindow:
         holder = tk.Frame(parent, bg=WHITE)
         holder.pack(side=tk.LEFT, fill=tk.BOTH, expand=True, padx=(0, 18))
         headings = [("id", "ID", 36), ("year", "Year", 50), ("make", "Make", 80), ("model", "Model", 90),
-                    ("type", "Type", 70), ("rate", "Price / Day", 80), ("status", "Status", 90),
+                    ("type", "Type", 70), ("seats", "Seats", 50), ("rate", "Price / Day", 80), ("status", "Status", 90),
                     ("listed", "Listed", 70), ("location", "Location", 170)]
         self.table = ttk.Treeview(holder, columns=[h[0] for h in headings], show="headings", selectmode="browse")
         for key, title, width in headings:
             self.table.heading(key, text=title)
-            self.table.column(key, width=width, anchor="center" if key in ("id", "year", "rate") else "w")
+            self.table.column(key, width=width, anchor="center" if key in ("id", "year", "seats", "rate") else "w")
         scrollbar = ttk.Scrollbar(holder, orient=tk.VERTICAL, command=self.table.yview)
         self.table.configure(yscrollcommand=scrollbar.set)
         self.table.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
@@ -123,7 +126,8 @@ class AdminWindow:
         self.inputs = {}
         self.errors = {}
         for name, label in [("make", "Make"), ("model", "Model"), ("year", "Year"), ("car_type", "Vehicle Type"),
-                            ("daily_rate", "Daily Price ($)"), ("status", "Status"), ("location", "Location")]:
+                            ("seats", "Seats"), ("daily_rate", "Daily Price ($)"), ("status", "Status"),
+                            ("location", "Location")]:
             tk.Label(panel, text=label, font=("Arial", 9), bg=GREY, fg=TEXT).pack(anchor="w")
             if name == "car_type":
                 widget = ttk.Combobox(panel, values=["Economy", "Sedan", "SUV", "Van"])  # can also type a new type
@@ -175,7 +179,7 @@ class AdminWindow:
             for car in list_all_cars(session, self.user["user_id"]):
                 location = car.location.location_name if car.location else ""
                 listed = "Yes" if car.is_active else "Removed"
-                rows.append((car.car_id, car.year, car.make, car.model, car.car_type, f"${car.daily_rate:.2f}",
+                rows.append((car.car_id, car.year, car.make, car.model, car.car_type, car.seats, f"${car.daily_rate:.2f}",
                              car.status, listed, location))
         except Exception as e:
             messagebox.showerror("Error", f"Could not load cars:\n{e}", parent=self.window)
@@ -192,9 +196,9 @@ class AdminWindow:
         selected = self.table.selection()
         if not selected:
             return
-        car_id, year, make, model, car_type, rate, status, listed, location = self.table.item(selected[0])["values"]
+        car_id, year, make, model, car_type, seats, rate, status, listed, location = self.table.item(selected[0])["values"]
         self.selected_car_id = int(car_id)
-        values = {"make": make, "model": model, "year": year, "car_type": car_type,
+        values = {"make": make, "model": model, "year": year, "car_type": car_type, "seats": seats,
                   "daily_rate": str(rate).lstrip("$"), "status": status, "location": location}
         for name, value in values.items():
             widget = self.inputs[name]
@@ -221,6 +225,7 @@ class AdminWindow:
             "model": form["model"],
             "year": int(form["year"]),
             "car_type": form["car_type"],
+            "seats": int(form["seats"]),
             "daily_rate": Decimal(form["daily_rate"].lstrip("$")),
             "status": form["status"],
             "location_id": self.location_ids[form["location"]],
