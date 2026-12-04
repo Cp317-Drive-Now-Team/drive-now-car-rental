@@ -1,6 +1,3 @@
-"""ACC-01.3 - Account creation (server-side logic).
-Public registration ONLY creates Customers. Admins are created by the team (create_admin.py).
-"""
 import re
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
