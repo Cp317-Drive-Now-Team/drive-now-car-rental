@@ -35,6 +35,7 @@ def get_profile(session: Session, user_id: int):
         "email": user.email,
         "phone": user.phone_number or "",
         "licence": user.driver_license_number or "",
+        "address": user.address or "",
         "member_since": user.created_at,
     }
 
@@ -59,7 +60,7 @@ def check_profile_fields(first_name, last_name, email, phone):
     return problems
 
 
-def update_profile(session: Session, user_id: int, first_name, last_name, email, phone, licence):
+def update_profile(session: Session, user_id: int, first_name, last_name, email, phone, licence, address=None):
     """
     Saves changes to the customer's details.
     Returns (success, message, problems) where problems is {field: error message} for the form.
@@ -75,9 +76,12 @@ def update_profile(session: Session, user_id: int, first_name, last_name, email,
     last_name = (last_name or "").strip()
     phone = (phone or "").strip()
     licence = (licence or "").strip()
+    address = (address or "").strip()
 
     # 2. Check the values (the form checks these too, but the backend checks again)
     problems = check_profile_fields(first_name, last_name, email, phone)
+    if len(address) > 255:
+        problems["address"] = "Address must be 255 characters or less."
     if problems:
         return False, "Please fix the highlighted fields.", problems
     email = check_email(email)[2]
@@ -99,6 +103,7 @@ def update_profile(session: Session, user_id: int, first_name, last_name, email,
         user.email = email
         user.phone_number = f"{digits[0:3]}-{digits[3:6]}-{digits[6:]}"
         user.driver_license_number = licence or None
+        user.address = address or None  # ACC-04
         session.commit()
     except Exception as e:
         session.rollback()
