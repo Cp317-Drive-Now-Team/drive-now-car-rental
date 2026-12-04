@@ -88,6 +88,7 @@ def build_profile_tab(browse, tab):
         ("email", "Email *", 3, 0),
         ("phone", "Phone Number *", 3, 1),
         ("licence", "Driver's Licence Number", 6, 0),
+        ("address", "Address", 6, 1),  # ACC-04
     ]
     entries = {}
     errors = {}
@@ -139,12 +140,14 @@ def build_profile_tab(browse, tab):
             label.config(text="")
         # Check the form first so the customer sees every problem at once
         problems = check_profile_fields(values["first_name"], values["last_name"], values["email"], values["phone"])
+        if len(values["address"]) > 255:
+            problems["address"] = "Address must be 255 characters or less."
         if not problems:
             session = browse.app.Session()
             try:
                 success, message, problems = update_profile(session, browse.user["user_id"], values["first_name"],
                                                             values["last_name"], values["email"], values["phone"],
-                                                            values["licence"])
+                                                            values["licence"], values["address"])
                 if success:
                     profile.update(get_profile(session, browse.user["user_id"]))
             finally:
