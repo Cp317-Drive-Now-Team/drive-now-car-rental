@@ -1,3 +1,4 @@
+from datetime import date
 from sqlalchemy.orm import Session
 from models import Reservation, Car
 import rental_status
@@ -65,6 +66,8 @@ def mark_picked_up(session: Session, reservation_id: int):
         return False, f"A rental that is {status} can't be marked as picked up."
     if booking.status != 'Confirmed':
         return False, "This booking hasn't been paid yet, so the car can't be picked up."
+    if booking.start_date > date.today():
+        return False, f"This rental starts on {booking.start_date:%b %d, %Y}, so the car can't be picked up yet."
 
     booking.car.status = 'Rented'
     session.commit()
