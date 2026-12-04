@@ -361,7 +361,7 @@ class BrowseWindow:
             for car in cars:
                 loc = car.location
                 results.append({"id": car.car_id, "make": car.make, "model": car.model, "type": car.car_type,
-                                "year": car.year, "rate": car.daily_rate,
+                                "year": car.year, "rate": car.daily_rate, "seats": car.seats,
                                 "location": loc.location_name if loc else "",
                                 "city": f"{loc.city}, {loc.state_province}" if loc else "",
                                 "address": f"{loc.address}, {loc.city}, {loc.state_province} {loc.postal_code}" if loc else ""})
@@ -386,7 +386,8 @@ class BrowseWindow:
             card.grid(row=i // CARDS_PER_ROW, column=i % CARDS_PER_ROW, sticky="nsew", padx=6, pady=6)
             car_photo(card, car["id"], 170, 100).pack()
             tk.Label(card, text=f"{car['make']} {car['model']}", font=("Arial", 11, "bold"), bg=WHITE, fg=TEXT).pack(pady=(5, 0))
-            tk.Label(card, text=f"{car['year']} | {car['type']}", font=("Arial", 9), bg=WHITE, fg=TEXT).pack()
+            tk.Label(card, text=f"{car['year']} | {car['type']} | {car['seats']} seats", font=("Arial", 9), bg=WHITE,
+                     fg=TEXT).pack()
             tk.Label(card, text=car["city"], font=("Arial", 9), bg=WHITE, fg=MUTED).pack()
             tk.Label(card, text=f"${car['rate']:.2f} / day", font=("Arial", 11, "bold"), bg=BANNER, fg=TEXT,
                      padx=14, pady=4).pack(pady=(8, 0))
@@ -456,7 +457,7 @@ class BrowseWindow:
         features = tk.Frame(left, bg=WHITE)
         features.pack(fill=tk.X, pady=(5, 0))
         details = [("Make", car["make"]), ("Model", car["model"]), ("Year", car["year"]),
-                   ("Vehicle type", car["type"]), ("Price per day", f"${car['rate']:.2f}"),
+                   ("Vehicle type", car["type"]), ("Seats", car["seats"]), ("Price per day", f"${car['rate']:.2f}"),
                    ("Price for 7 days", f"${car['rate'] * 7:.2f}")]
         for i, (title, value) in enumerate(details):
             row = (i // 3) * 2
