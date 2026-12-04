@@ -27,7 +27,8 @@ def email_settings():
         "host": host,
         "port": getattr(config, "EMAIL_PORT", 587),
         "user": getattr(config, "EMAIL_USER", ""),
-        "password": getattr(config, "EMAIL_PASSWORD", ""),
+        # The password can also come from an environment variable, so it never has to be typed into a file
+        "password": getattr(config, "EMAIL_PASSWORD", "") or os.getenv("DRIVENOW_EMAIL_PASSWORD", ""),
     }
 
 
@@ -58,6 +59,9 @@ def send_email(to_address, subject, body, file_label="email"):
     if settings is None:
         print(f"[TEST MODE] Email to {to_address}: {subject}")
         return True, f"A confirmation email was sent to {to_address}."
+    # Email providers like Gmail only send mail "from" the account that signs in (NOTIF-02)
+    if settings["user"]:
+        msg.replace_header("From", f"Drive Now Car Rentals <{settings['user']}>")
     try:
         with smtplib.SMTP(settings["host"], settings["port"], timeout=10) as server:
             server.starttls()
