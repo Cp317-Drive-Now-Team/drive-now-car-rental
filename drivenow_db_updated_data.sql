@@ -32,6 +32,7 @@ CREATE TABLE `cars` (
   `status` enum('Available','Rented','Maintenance') NOT NULL DEFAULT 'Available',
   `location_id` int NOT NULL,
   `is_active` tinyint(1) NOT NULL DEFAULT '1',
+  `seats` int NOT NULL DEFAULT '5',
   PRIMARY KEY (`car_id`),
   KEY `location_id` (`location_id`),
   KEY `idx_car_search` (`make`,`model`,`year`,`car_type`,`status`),
@@ -45,7 +46,7 @@ CREATE TABLE `cars` (
 
 LOCK TABLES `cars` WRITE;
 /*!40000 ALTER TABLE `cars` DISABLE KEYS */;
-INSERT INTO `cars` VALUES (1,'Toyota','Corolla',2022,'Economy',45.00,'Available',1,1),(2,'Honda','Civic',2023,'Sedan',50.00,'Rented',1,1),(3,'Toyota','RAV4',2023,'SUV',70.00,'Available',1,1),(4,'Hyundai','Elantra',2022,'Sedan',55.00,'Available',1,1),(5,'Ford','Escape',2022,'SUV',75.00,'Rented',1,1),(6,'Subaru','Outback',2023,'SUV',80.00,'Available',1,1),(7,'Subaru','Outback',2023,'SUV',80.00,'Rented',1,1);
+INSERT INTO `cars` VALUES (1,'Toyota','Corolla',2022,'Economy',45.00,'Available',1,1,5),(2,'Honda','Civic',2023,'Sedan',50.00,'Available',1,1,5),(3,'Toyota','RAV4',2023,'SUV',70.00,'Available',1,1,5),(4,'Hyundai','Elantra',2022,'Sedan',55.00,'Available',1,1,5),(5,'Ford','Escape',2022,'SUV',75.00,'Available',1,1,5),(6,'Subaru','Outback',2023,'SUV',80.00,'Available',1,1,5),(7,'Subaru','Outback',2023,'SUV',80.00,'Available',1,1,5);
 /*!40000 ALTER TABLE `cars` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -166,6 +167,7 @@ CREATE TABLE `users` (
   `driver_license_number` varchar(50) DEFAULT NULL,
   `role` enum('Customer','Administrator') NOT NULL DEFAULT 'Customer',
   `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
+  `address` varchar(255) DEFAULT NULL,
   PRIMARY KEY (`user_id`),
   UNIQUE KEY `email` (`email`),
   UNIQUE KEY `driver_license_number` (`driver_license_number`)
@@ -178,7 +180,7 @@ CREATE TABLE `users` (
 
 LOCK TABLES `users` WRITE;
 /*!40000 ALTER TABLE `users` DISABLE KEYS */;
-INSERT INTO `users` VALUES (1,'Admin','Staff','admin@drivenow.com','scrypt:32768:8:1$enLVo9XpKuteMOl8$9bea0b1d80f3ef1c42ce6c8f841f7f82c4a0b7fe45a7453db10b10fb5fb89e907698d37bfbfd2b5e1963cc6a6e57ec3111301c38961d29c9a982fc1940146591',NULL,NULL,'Administrator','2026-10-23 16:53:29'),(2,'Alex','Morgan','alex.morgan@example.com','scrypt:32768:8:1$enLVo9XpKuteMOl8$9bea0b1d80f3ef1c42ce6c8f841f7f82c4a0b7fe45a7453db10b10fb5fb89e907698d37bfbfd2b5e1963cc6a6e57ec3111301c38961d29c9a982fc1940146591',NULL,'DL-987654321','Customer','2026-10-23 16:53:29'),(3,'Admin','Manager','admin.staff@drivenow.com','scrypt:32768:8:1$enLVo9XpKuteMOl8$9bea0b1d80f3ef1c42ce6c8f841f7f82c4a0b7fe45a7453db10b10fb5fb89e907698d37bfbfd2b5e1963cc6a6e57ec3111301c38961d29c9a982fc1940146591','519-555-0100',NULL,'Administrator','2026-10-26 20:50:57'),(4,'Jane','Doe','jane.doe@example.com','scrypt:32768:8:1$enLVo9XpKuteMOl8$9bea0b1d80f3ef1c42ce6c8f841f7f82c4a0b7fe45a7453db10b10fb5fb89e907698d37bfbfd2b5e1963cc6a6e57ec3111301c38961d29c9a982fc1940146591','519-555-0199','DL-123456789-ON','Customer','2026-10-26 20:50:57'),(5,'Aryan','Kainth','kain0140@mylaurier.ca','scrypt:32768:8:1$enLVo9XpKuteMOl8$9bea0b1d80f3ef1c42ce6c8f841f7f82c4a0b7fe45a7453db10b10fb5fb89e907698d37bfbfd2b5e1963cc6a6e57ec3111301c38961d29c9a982fc1940146591',NULL,'NL-213456789-DL','Customer','2026-10-29 22:39:07');
+INSERT INTO `users` VALUES (1,'Admin','Staff','admin@drivenow.com','scrypt:32768:8:1$enLVo9XpKuteMOl8$9bea0b1d80f3ef1c42ce6c8f841f7f82c4a0b7fe45a7453db10b10fb5fb89e907698d37bfbfd2b5e1963cc6a6e57ec3111301c38961d29c9a982fc1940146591',NULL,NULL,'Administrator','2026-10-23 16:53:29',NULL),(2,'Alex','Morgan','alex.morgan@example.com','scrypt:32768:8:1$enLVo9XpKuteMOl8$9bea0b1d80f3ef1c42ce6c8f841f7f82c4a0b7fe45a7453db10b10fb5fb89e907698d37bfbfd2b5e1963cc6a6e57ec3111301c38961d29c9a982fc1940146591','519-555-0142','DL-987654321','Customer','2026-10-23 16:53:29','88 King St N, Waterloo, ON N2J 2X3'),(3,'Admin','Manager','admin.staff@drivenow.com','scrypt:32768:8:1$enLVo9XpKuteMOl8$9bea0b1d80f3ef1c42ce6c8f841f7f82c4a0b7fe45a7453db10b10fb5fb89e907698d37bfbfd2b5e1963cc6a6e57ec3111301c38961d29c9a982fc1940146591','519-555-0100',NULL,'Administrator','2026-10-26 20:50:57',NULL),(4,'Jane','Doe','jane.doe@example.com','scrypt:32768:8:1$enLVo9XpKuteMOl8$9bea0b1d80f3ef1c42ce6c8f841f7f82c4a0b7fe45a7453db10b10fb5fb89e907698d37bfbfd2b5e1963cc6a6e57ec3111301c38961d29c9a982fc1940146591','519-555-0199','DL-123456789-ON','Customer','2026-10-26 20:50:57','12 Albert St, Waterloo, ON N2L 3S8'),(5,'Aryan','Kainth','kain0140@mylaurier.ca','scrypt:32768:8:1$enLVo9XpKuteMOl8$9bea0b1d80f3ef1c42ce6c8f841f7f82c4a0b7fe45a7453db10b10fb5fb89e907698d37bfbfd2b5e1963cc6a6e57ec3111301c38961d29c9a982fc1940146591',NULL,'NL-213456789-DL','Customer','2026-10-29 22:39:07',NULL);
 /*!40000 ALTER TABLE `users` ENABLE KEYS */;
 UNLOCK TABLES;
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
