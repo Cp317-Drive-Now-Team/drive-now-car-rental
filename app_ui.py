@@ -32,7 +32,7 @@ class DriveNowApp:
         self.current_window = None
 
         self.root.title("DriveNow Car Rentals - Sign In")
-        self.root.geometry("460x440")
+        self.root.geometry("460x500")
         self.root.resizable(False, False)
         self.root.configure(bg=WHITE)
 
