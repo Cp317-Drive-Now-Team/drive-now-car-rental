@@ -12,7 +12,7 @@ MIN_PASSWORD_LEN = 8
 
 
 def register_customer(session: Session, first_name, last_name, email, password,
-                      driver_license=None, phone=None):
+                      driver_license=None, phone=None, address=None):
     """Returns (success: bool, message: str)."""
     first_name = (first_name or "").strip()
     last_name = (last_name or "").strip()
@@ -20,6 +20,7 @@ def register_customer(session: Session, first_name, last_name, email, password,
     password = password or ""
     driver_license = (driver_license or "").strip() or None
     phone = (phone or "").strip() or None
+    address = (address or "").strip() or None  # optional (ACC-04)
 
     # 1. All required fields filled in?
     if not first_name or not last_name or not email or not password:
@@ -30,7 +31,7 @@ def register_customer(session: Session, first_name, last_name, email, password,
         return False, "Please enter a valid email address."
     if len(password) < MIN_PASSWORD_LEN:
         return False, f"Password must be at least {MIN_PASSWORD_LEN} characters."
-    if len(first_name) > 50 or len(last_name) > 50 or len(email) > 100:
+    if len(first_name) > 50 or len(last_name) > 50 or len(email) > 100 or len(address or "") > 255:
         return False, "One or more fields are too long."
 
     # 3. Email already exists?
@@ -46,7 +47,7 @@ def register_customer(session: Session, first_name, last_name, email, password,
     # 5. Save with role = Customer (role is hard-coded, never taken from input)
     user = User(first_name=first_name, last_name=last_name, email=email,
                 password_hash=hashed, role="Customer",
-                driver_license_number=driver_license, phone_number=phone)
+                driver_license_number=driver_license, phone_number=phone, address=address)
     try:
         session.add(user)
         session.commit()
