@@ -59,8 +59,11 @@ def is_picked_up(session: Session, booking: Reservation):
     """
     The database has no 'picked up' column, so we use the car's status: when an admin marks a rental as
     picked up, the car is set to 'Rented'. Only the car's earliest open booking counts as the one picked up.
+    A booking that hasn't started yet can't be picked up, so it always stays Upcoming (fixes INT-37).
     """
     if booking.status not in ('Pending', 'Confirmed') or booking.car.status != 'Rented':
+        return False
+    if booking.start_date > date.today():
         return False
     first_open = session.query(Reservation).filter(
         Reservation.car_id == booking.car_id,
