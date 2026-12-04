@@ -18,6 +18,7 @@ class User(Base):
     driver_license_number = Column(String(50), nullable=True, unique=True)
     role = Column(Enum('Customer', 'Administrator'), nullable=False, default='Customer')
     created_at = Column(DateTime, default=datetime.utcnow)
+    address = Column(String(255), nullable=True)  # ACC-04, optional (last column, same as the SQL file)
 
     # Relationships
     reservations = relationship("Reservation", back_populates="user", cascade="all, delete")
@@ -51,6 +52,7 @@ class Car(Base):
     status = Column(Enum('Available', 'Rented', 'Maintenance'), nullable=False, default='Available')
     location_id = Column(Integer, ForeignKey('locations.location_id', ondelete='RESTRICT'), nullable=False)
     is_active = Column(Boolean, nullable=False, default=True)  # False = removed from fleet
+    seats = Column(Integer, nullable=False, default=5)  # CAR-04
 
     # Relationships
     location = relationship("Location", back_populates="cars")
