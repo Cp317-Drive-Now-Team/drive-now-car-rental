@@ -1,5 +1,6 @@
+cryptography
 email_validator==2.4.0
+pymysql
 SQLAlchemy==2.1.9
 stripe==17.1.0
 Werkzeug==3.1.9
-pymysql
